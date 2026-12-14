@@ -1,0 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+namespace FinAxis.EInvoice.Domain.Entities;
+[Table("asp_provider", Schema="einvoice")]
+public sealed class AspProvider { [Key,Column("asp_id")] public long AspId {get;set;} [Column("asp_code"),MaxLength(50)] public string AspCode {get;set;}=null!; [Column("asp_name"),MaxLength(200)] public string AspName {get;set;}=null!; [Column("api_base_url"),MaxLength(500)] public string? ApiBaseUrl {get;set;} [Column("documentation_url"),MaxLength(500)] public string? DocumentationUrl {get;set;} [Column("supports_outgoing")] public bool SupportsOutgoing {get;set;}=true; [Column("supports_incoming")] public bool SupportsIncoming {get;set;}=true; [Column("supports_credit_notes")] public bool SupportsCreditNotes {get;set;}=true; [Column("supports_webhooks")] public bool SupportsWebhooks {get;set;}=true; [Column("is_accredited")] public bool IsAccredited {get;set;} [Column("accreditation_status")] public string AccreditationStatus {get;set;}="PENDING"; [Column("is_active")] public bool IsActive {get;set;}=true; [Column("created_at")] public DateTime CreatedAt {get;set;} }

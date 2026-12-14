@@ -1,0 +1,4 @@
+using System.ComponentModel.DataAnnotations; using System.ComponentModel.DataAnnotations.Schema;
+namespace FinAxis.EInvoice.Domain.Entities;
+[Table("entity_endpoint",Schema="einvoice")]
+public sealed class EntityEndpoint { [Key,Column("endpoint_id")] public long EndpointId {get;set;} [Column("tenant_id")] public Guid TenantId {get;set;} [Column("entity_id")] public Guid EntityId {get;set;} [Column("participant_scheme")] public string ParticipantScheme {get;set;}=null!; [Column("participant_identifier")] public string ParticipantIdentifier {get;set;}=null!; [Column("registration_status")] public string RegistrationStatus {get;set;}="PENDING"; [Column("valid_from")] public DateTime? ValidFrom {get;set;} [Column("valid_to")] public DateTime? ValidTo {get;set;} [Column("created_at")] public DateTime CreatedAt {get;set;} }
