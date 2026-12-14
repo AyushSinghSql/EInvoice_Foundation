@@ -1,4 +1,7 @@
 using FinAxis.EInvoice.API.Infrastructure;
+using FinAxis.EInvoice.Domain.Entities;
+using FinAxis.EInvoice.API.Repositories;
+using FinAxis.EInvoice.API.Service;
 using FinAxis.EInvoice.Infrastructure.AspProviders;
 using FinAxis.EInvoice.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -10,6 +13,12 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IClaimsTenantContext, ClaimsTenantContext>();
+
+var connectionString = builder.Configuration.GetConnectionString("EInvoiceDb")
+    ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
+
+builder.Services.AddDbContext<EInvoiceDbContext>(options =>
+    options.UseNpgsql(connectionString));
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
@@ -24,6 +33,9 @@ builder.Services.AddDbContext<EInvoiceDbContext>(options =>
         npgsql => npgsql.EnableRetryOnFailure(5)));
 builder.Services.AddScoped<IAspProviderFactory, AspProviderFactory>();
 builder.Services.AddScoped<IEInvoiceAspProvider, PlaceholderAspProvider>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<JwtTokenService>();
+
 
 var app = builder.Build();
 app.UseSwagger(); app.UseSwaggerUI();

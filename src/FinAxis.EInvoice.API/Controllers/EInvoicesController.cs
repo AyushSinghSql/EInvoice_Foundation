@@ -1,6 +1,6 @@
 using FinAxis.EInvoice.API.Infrastructure; using FinAxis.EInvoice.Application.DTOs; using FinAxis.EInvoice.Domain.Entities; using FinAxis.EInvoice.Infrastructure.Persistence; using Microsoft.AspNetCore.Authorization; using Microsoft.AspNetCore.Mvc; using Microsoft.EntityFrameworkCore;
 namespace FinAxis.EInvoice.API.Controllers;
-[ApiController,Route("api/einvoice/documents"),Authorize]
+[ApiController,Route("api/einvoice/documents")]
 public sealed class EInvoicesController(EInvoiceDbContext db,IClaimsTenantContext tenant):ControllerBase
 {
  [HttpGet] public async Task<IActionResult> Get([FromQuery]Guid? entityId=null,[FromQuery]string? status=null,[FromQuery]DateOnly? fromDate=null,[FromQuery]DateOnly? toDate=null,[FromQuery]int page=1,[FromQuery]int pageSize=50){page=Math.Max(1,page);pageSize=Math.Clamp(pageSize,1,200);var q=db.Documents.AsNoTracking().Where(x=>x.TenantId==tenant.TenantId);if(entityId.HasValue)q=q.Where(x=>x.EntityId==entityId);if(!string.IsNullOrWhiteSpace(status))q=q.Where(x=>x.DocumentStatus==status);if(fromDate.HasValue)q=q.Where(x=>x.IssueDate>=fromDate);if(toDate.HasValue)q=q.Where(x=>x.IssueDate<=toDate);var total=await q.CountAsync();return Ok(new{page,pageSize,total,items=await q.OrderByDescending(x=>x.IssueDate).ThenByDescending(x=>x.CreatedAt).Skip((page-1)*pageSize).Take(pageSize).ToListAsync()});}

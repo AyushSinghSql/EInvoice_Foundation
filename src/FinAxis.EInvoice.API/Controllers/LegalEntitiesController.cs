@@ -1,6 +1,6 @@
 using FinAxis.EInvoice.API.Infrastructure; using FinAxis.EInvoice.Application.DTOs; using FinAxis.EInvoice.Domain.Entities; using FinAxis.EInvoice.Infrastructure.Persistence; using Microsoft.AspNetCore.Authorization; using Microsoft.AspNetCore.Mvc; using Microsoft.EntityFrameworkCore;
 namespace FinAxis.EInvoice.API.Controllers;
-[ApiController,Route("api/legal-entities"),Authorize]
+[ApiController,Route("api/legal-entities")]
 public sealed class LegalEntitiesController(EInvoiceDbContext db,IClaimsTenantContext tenant):ControllerBase
 {
  [HttpGet] public async Task<IActionResult> Get([FromQuery]int page=1,[FromQuery]int pageSize=50,[FromQuery]string? search=null){page=Math.Max(1,page);pageSize=Math.Clamp(pageSize,1,200);var q=db.LegalEntities.AsNoTracking().Where(x=>x.TenantId==tenant.TenantId);if(!string.IsNullOrWhiteSpace(search))q=q.Where(x=>x.EntityCode.Contains(search)||x.LegalName.Contains(search)|| (x.Trn!=null&&x.Trn.Contains(search)));var total=await q.CountAsync();return Ok(new{page,pageSize,total,items=await q.OrderBy(x=>x.LegalName).Skip((page-1)*pageSize).Take(pageSize).ToListAsync()});}
