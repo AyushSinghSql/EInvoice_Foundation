@@ -26,7 +26,7 @@ builder.Services.AddScoped<IAspProviderFactory, AspProviderFactory>();
 builder.Services.AddScoped<IEInvoiceAspProvider, PlaceholderAspProvider>();
 
 var app = builder.Build();
-if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }
+app.UseSwagger(); app.UseSwaggerUI();
 app.UseHttpsRedirection();
 app.Use(async (context, next) =>
 {
